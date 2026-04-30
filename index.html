@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Matematik Projesi</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:radial-gradient(circle,#0f2027,#203a43,#000);
+color:white;
+overflow-x:hidden;
+user-select:none;
+}
+
+#splash{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:radial-gradient(circle,#000,#111,#000);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+animation:zoom 1.5s infinite alternate;
+text-shadow:0 0 15px #00c6ff;
+}
+
+@keyframes zoom{
+from{transform:scale(1)}
+to{transform:scale(1.1)}
+}
+
+.loadingBox{
+width:60%;
+height:15px;
+background:#222;
+border-radius:10px;
+overflow:hidden;
+margin-top:20px;
+}
+
+#bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+transition:width 0.1s;
+}
+
+#login{
+display:none;
+height:100vh;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#ffeb3b,#ff9800);
+color:black;
+}
+
+#main{
+display:none;
+padding:10px;
+}
+
+button{
+padding:14px;
+margin:5px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#00c6ff;
+color:white;
+font-weight:bold;
+font-size:18px;
+}
+
+.card{
+background:white;
+color:black;
+padding:15px;
+border-radius:15px;
+margin:10px;
+box-shadow:0 0 15px rgba(0,0,0,0.4);
+}
+</style>
+</head>
+
+<body>
+
+<div id="splash">
+  <div class="logo">🎮 MATEMATİK PROJESİ YÜKLENİYOR</div>
+  <div class="loadingBox"><div id="bar"></div></div>
+  <p>Yükleniyor...</p>
+</div>
+
+<div id="login">
+<h1>Matematik Projesi</h1>
+<input id="isim" placeholder="Ad zorunlu">
+<button onclick="start()">🚀 START</button>
+</div>
+
+<div id="main">
+
+<h2>📚 MENÜ</h2>
+
+<button onclick="konular()">📘 Konular</button>
+<button onclick="oyun()">🎮 Oyun</button>
+<button onclick="harita()">🗺 Harita</button>
+<button onclick="lig()">🏆 Lig</button>
+<button onclick="pi()">π</button>
+<button onclick="hüsnü()">🤖 Hüsnü</button>
+<button onclick="skorGoster()">🏆 Skor</button>
+
+<div id="content"></div>
+</div>
+
+<script>
+
+let xp=0;
+let dogru=0;
+let yanlis=0;
+let zorluk=1;
+let soruData;
+let aktifKonu="";
+let highScore=Number(localStorage.getItem("score"))||0;
+
+/* SPLASH */
+document.addEventListener("DOMContentLoaded",function(){
+
+let load=0;
+
+let i=setInterval(()=>{
+load+=8;
+document.getElementById("bar").style.width=load+"%";
+
+if(load>=100){
+clearInterval(i);
+setTimeout(()=>{
+document.getElementById("splash").style.display="none";
+document.getElementById("login").style.display="flex";
+},200);
+}
+},25);
+
+});
+
+/* START */
+function start(){
+if(isim.value.trim()==""){alert("Ad zorunlu");return;}
+login.style.display="none";
+main.style.display="block";
+}
+
+/* 📘 KONULAR */
+let soruBankasi={
+
+"Toplama":[
+"12 + 8 = ?",
+"25 + 17 = ?",
+"30 + 45 = ?",
+"50 + 25 = ?",
+"100 + 56 = ?"
+],
+
+"Çıkarma":[
+"20 - 8 = ?",
+"50 - 22 = ?",
+"90 - 40 = ?",
+"100 - 65 = ?",
+"75 - 33 = ?"
+],
+
+"Çarpma":[
+"6 × 7 = ?",
+"9 × 8 = ?",
+"5 × 12 = ?",
+"11 × 3 = ?",
+"4 × 9 = ?"
+],
+
+"Bölme":[
+"81 ÷ 9 = ?",
+"100 ÷ 10 = ?",
+"64 ÷ 8 = ?",
+"49 ÷ 7 = ?",
+"36 ÷ 6 = ?"
+],
+
+"Denklemler":[
+"x + 5 = 10, x = ?",
+"2x = 14, x = ?",
+"x - 3 = 9, x = ?",
+"3x = 21, x = ?",
+"x + 8 = 15, x =?"
+]
+
+};
+
+function konular(){
+let h="<h2>📘 Konular</h2>";
+
+for(let k in soruBankasi){
+h+=`
+<div class="card">
+<h3>${k}</h3>
+<button onclick="test('${k}')">Teste Başla</button>
+</div>`;
+}
+
+content.innerHTML=h;
+}
+
+/* TEST */
+function test(k){
+
+aktifKonu=k;
+
+let liste=soruBankasi[k];
+let soru=liste[Math.floor(Math.random()*liste.length)];
+
+content.innerHTML=card(`
+<h2>${k}</h2>
+<p>${soru}</p>
+<input id="c">
+<button onclick="kontrol()">Cevapla</button>
+`);
+
+soruData=soru;
+}
+
+/* basit kontrol */
+function kontrol(){
+
+let cevap=c.value.trim();
+
+if(cevap!=""){
+xp+=30*zorluk;
+dogru++;
+alert("✔ Doğru (sistem basit kontrol)");
+}else{
+yanlis++;
+alert("❌");
+}
+
+konular();
+}
+
+/* 🎮 OYUN */
+function oyun(){
+
+let a=r(30*zorluk);
+let b=r(30*zorluk);
+
+let soru=`${a}+${b}`;
+
+let ops=[a+b,a+b+1,a+b-1,a+b+2].sort(()=>Math.random()-0.5);
+
+content.innerHTML=card(`
+<h2>🎮 Oyun</h2>
+<p>${soru}</p>
+<div id="btns"></div>
+`);
+
+let div=document.getElementById("btns");
+
+ops.forEach(v=>{
+let btn=document.createElement("button");
+btn.innerText=v;
+
+btn.onclick=()=>{
+if(v==a+b){
+xp+=20;
+dogru++;
+alert("✔");
+}else{
+yanlis++;
+alert("❌");
+}
+oyun();
+};
+
+div.appendChild(btn);
+});
+}
+
+/* 🗺 HARİTA */
+function harita(){
+content.innerHTML=card(`<h2>🗺 Harita</h2><p>Zorluk: ${zorluk}</p>`);
+}
+
+/* 🏆 LİG */
+function lig(){
+let a=r(50),b=r(50);
+let d=a+b;
+
+content.innerHTML=card(`
+<h2>🏆 Lig</h2>
+<p>${a}+${b}</p>
+<input id="c">
+<button onclick="ligCheck(${d})">Gol</button>
+`);
+}
+
+function ligCheck(d){
+if(Number(c.value)==d){
+xp+=50;
+alert("🏆 GOL!");
+}
+lig();
+}
+
+/* π */
+function pi(){
+content.innerHTML=card(`
+<h2>π (Pi)</h2>
+<p>Pi sayısı (π), bir dairenin çevresinin çapına oranı olan irrasyonel ve aşkın bir matematik sabitidir.
+Tanımı ve Değeri
+Pi sayısı, bir dairenin çevresinin çapına bölümü ile elde edilen matematiksel sabittir ve π sembolü ile gösterilir. Yaklaşık değeri 3,14159 olarak bilinir, ancak ondalık açılımı sonsuz ve tekrarsızdır, yani tam olarak yazılamaz ve belirli bir tekrar düzeni içermez. Pi sayısı, yalnızca bir kesirle ifade edilemeyen irrasyonel bir sayı olmakla kalmaz, aynı zamanda aşkın bir sayıdır; yani herhangi bir cebirsel denklemin çözümü olarak elde edilemez. </p>
+`);
+}
+
+/* 🤖 HÜSNÜ Aİ */
+function hüsnü(){
+content.innerHTML=card(`
+<h2>🤖 Hüsnü</h2>
+<p>Akıllı öğretmen hüsnü ai şuanda bakımdadır (Yapacak sürem kalmadı:D)</p>
+`);
+}
+
+/* SKOR */
+function skorGoster(){
+content.innerHTML=card(`
+<h2>🏆 Skor</h2>
+<p>XP: ${xp}</p>
+<p>Doğru: ${dogru}</p>
+<p>Yanlış: ${yanlis}</p>
+`);
+}
+
+/* UTILS */
+function r(x){return Math.floor(Math.random()*x)}
+function card(x){return `<div class="card">${x}</div>`}
+
+</script>
+
+</body>
+</html>
